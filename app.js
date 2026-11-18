@@ -18,21 +18,25 @@
       '<path fill="#fff" opacity=".5" d="M7 8c2-2 6 0 8 3-3 1-6 1-8-3zM33 8c-2-2-6 0-8 3 3 1 6 1 8-3z"/>' +
       '<ellipse cx="20" cy="14" rx="5" ry="5.5" fill="' + c + '" stroke="' + LINE + '" stroke-width="1.6"/><ellipse cx="18.6" cy="12.4" rx="1.6" ry="1.2" fill="#fff" opacity=".6"/></svg>';
   }
-  // Котёнок Мими — свой персонаж сайта: белая круглая мордочка, блестящие глазки,
-  // носик-сердечко, улыбка «ω», румянец и бантик между ушками.
+  // Котик Мими — по мотивам серой плюшевой игрушки: пушистая серая мордочка,
+  // большие глаза с золотым ободком и бликами, маленький носик, бантик между ушками.
+  var FUR = '#77727c', FUR2 = '#8d8892', FURD = '#3b3640';
   function kitty(s, bowc) {
     bowc = bowc || RED;
+    function eye(x) {
+      return '<circle cx="' + x + '" cy="32" r="8" fill="#e2c07a"/><circle cx="' + x + '" cy="32" r="6.6" fill="#1d1a20"/>' +
+        '<circle cx="' + (x + 2.2) + '" cy="29.4" r="2.4" fill="#f6e6bd"/><circle cx="' + (x - 2.4) + '" cy="35" r=".9" fill="#f6e6bd" opacity=".8"/>';
+    }
     return '<svg class="kit" width="' + s + '" height="' + Math.round(s * 0.9) + '" viewBox="-2 -4 68 62">' +
-      '<path fill="#fff" stroke="' + LINE + '" stroke-width="2.3" stroke-linejoin="round" d="M12 22 9.5 5.5c-.3-2.2 1.6-3.4 3.4-2.2L25 11.5M52 22l2.5-16.5c.3-2.2-1.6-3.4-3.4-2.2L39 11.5"/>' +
-      '<path fill="#ffd3e2" d="M13.5 17.5 12.6 8l7.4 5zM50.5 17.5l.9-9.5-7.4 5z"/>' +
-      '<path fill="#fff" stroke="' + LINE + '" stroke-width="2.3" stroke-linejoin="round" d="M32 10c15.5 0 27 9 27 22 0 3-1 5.5-2.5 7.5l3 1.5-3.6 1.4C51 49 42.5 53 32 53s-19-4-23.9-10.6L4.5 41l3-1.5C6 37.5 5 35 5 32 5 19 16.5 10 32 10z"/>' +
-      '<ellipse cx="21.5" cy="31.5" rx="3.6" ry="4.4" fill="' + LINE + '"/><ellipse cx="42.5" cy="31.5" rx="3.6" ry="4.4" fill="' + LINE + '"/>' +
-      '<circle cx="22.8" cy="29.8" r="1.5" fill="#fff"/><circle cx="43.8" cy="29.8" r="1.5" fill="#fff"/><circle cx="20.6" cy="33.4" r=".7" fill="#fff"/><circle cx="41.6" cy="33.4" r=".7" fill="#fff"/>' +
-      '<ellipse cx="14.5" cy="39.5" rx="4.6" ry="2.8" fill="#ffb3cc" opacity=".8"/><ellipse cx="49.5" cy="39.5" rx="4.6" ry="2.8" fill="#ffb3cc" opacity=".8"/>' +
-      '<path fill="#f5729f" d="M32 39.8c-.7-1.4-3.6-1.6-3.3.6.2 1.2 3.3 3 3.3 3s3.1-1.8 3.3-3c.3-2.2-2.6-2-3.3-.6z"/>' +
-      '<path fill="none" stroke="' + LINE + '" stroke-width="1.8" stroke-linecap="round" d="M32 43q-1.6 2.8-3.8 1.2M32 43q1.6 2.8 3.8 1.2"/>' +
-      '<g transform="translate(20 -1)"><path fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.9" stroke-linejoin="round" d="M12 9C8.5 2.5 1.5 1.5 1.5 6v6c0 4.5 7 3.5 10.5-3zM12 9c3.5-6.5 10.5-7.5 10.5-3v6c0 4.5-7 3.5-10.5-3z"/>' +
-      '<circle cx="12" cy="9" r="3.4" fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.9"/><ellipse cx="5.8" cy="5.8" rx="1.8" ry="1.2" fill="#fff" opacity=".55"/></g>' +
+      '<path fill="' + FUR + '" stroke="' + FURD + '" stroke-width="2.2" stroke-linejoin="round" d="M11 24C7.5 15 7 7 10.5 5c3-1.8 9 2.5 15 7.5M53 24c3.5-9 4-17 .5-19-3-1.8-9 2.5-15 7.5"/>' +
+      '<path fill="' + FUR2 + '" d="M12.5 19c-1.5-5-1.4-9 .4-10.2 1.6-1 4.6 1.2 7.6 3.8zM51.5 19c1.5-5 1.4-9-.4-10.2-1.6-1-4.6 1.2-7.6 3.8z"/>' +
+      '<path fill="' + FUR + '" stroke="' + FURD + '" stroke-width="2.2" stroke-linejoin="round" d="M32 10.5c15 0 27 8.5 27 21.5 0 2.4-.5 4.6-1.4 6.6l2.4 1.6-3.4.9C52.6 48 43.5 53.5 32 53.5S11.4 48 7.4 41.1L4 40.2l2.4-1.6C5.5 36.6 5 34.4 5 32c0-13 12-21.5 27-21.5z"/>' +
+      '<path fill="none" stroke="' + FUR2 + '" stroke-width="1.6" stroke-linecap="round" d="M27 14.5l1.5 3M32 13.5v3.4M37 14.5l-1.5 3"/>' +
+      eye(21) + eye(43) +
+      '<ellipse cx="13" cy="41" rx="4.2" ry="2.4" fill="#f4a3c0" opacity=".45"/><ellipse cx="51" cy="41" rx="4.2" ry="2.4" fill="#f4a3c0" opacity=".45"/>' +
+      '<path fill="#2a262d" d="M29.6 40.2c0-1 1.1-1.5 2.4-1.5s2.4.5 2.4 1.5c0 1.1-1.6 2.3-2.4 2.3s-2.4-1.2-2.4-2.3z"/>' +
+      '<g transform="translate(20 -1.5)"><path fill="' + bowc + '" stroke="' + FURD + '" stroke-width="1.9" stroke-linejoin="round" d="M12 9C8.5 2.5 1.5 1.5 1.5 6v6c0 4.5 7 3.5 10.5-3zM12 9c3.5-6.5 10.5-7.5 10.5-3v6c0 4.5-7 3.5-10.5-3z"/>' +
+      '<circle cx="12" cy="9" r="3.4" fill="' + bowc + '" stroke="' + FURD + '" stroke-width="1.9"/><ellipse cx="5.8" cy="5.8" rx="1.8" ry="1.2" fill="#fff" opacity=".55"/></g>' +
       '</svg>';
   }
   function calendar(s) {
@@ -121,7 +125,9 @@
   }
 
   // ---------- заметки ----------
+  // Цвета заметок хранятся как hex, а рисуются классами c0…c5 (у тёмной темы свои оттенки).
   var COLORS = ['#ffffff', '#ffe0ec', '#fff1bf', '#dcf4e5', '#e1ebff', '#efe2ff'];
+  function colIdx(c) { var i = COLORS.indexOf(c); return i < 0 ? 0 : i; }
   function notes() { try { return JSON.parse(store('notes') || '[]'); } catch (e) { return []; } }
   function saveNotes(a) { store('notes', JSON.stringify(a)); }
   function findNote(id) { return notes().filter(function (x) { return x.id === id; })[0]; }
@@ -157,7 +163,7 @@
     var body = x.k === 'todo'
       ? '<label class="chk"><input type="checkbox" data-done="' + x.id + '"' + (x.done ? ' checked' : '') + '><i></i><span>' + txt + '</span></label>'
       : '<p>' + txt + '</p>';
-    return '<div class="nc' + (x.done ? ' done' : '') + '" style="background:' + esc(x.col || '#fff') + '" data-edit="' + x.id + '">' +
+    return '<div class="nc c' + colIdx(x.col) + (x.done ? ' done' : '') + '" data-edit="' + x.id + '">' +
       '<div class="nct">' + noteTag(x) + (x.k === 'todo' ? '<span class="kind">подготовить</span>' : '') + (x.pin ? '<span class="pin">' + PIN + '</span>' : '') + '</div>' +
       body + '<small>' + dm(new Date(x.t)) + ' ' + PEN + '</small></div>';
   }
@@ -177,7 +183,7 @@
       '<div class="seg"><button data-k="note">' + heart(13) + ' Заметка</button><button data-k="todo">' + bow(20) + ' Подготовить</button></div>' +
       '<textarea id="nt" rows="5"></textarea>' +
       '<div class="frow"><select id="nc" aria-label="Класс">' + opts + '</select><input id="nn" type="number" inputmode="numeric" min="1" placeholder="Урок №" aria-label="Номер урока" value="' + (x.n || '') + '"></div>' +
-      '<div class="colors">' + COLORS.map(function (c) { return '<button data-col="' + c + '" style="background:' + c + '" aria-label="Цвет"></button>'; }).join('') + '</div>' +
+      '<div class="colors">' + COLORS.map(function (c, i) { return '<button data-col="' + c + '" class="c' + i + '" aria-label="Цвет"></button>'; }).join('') + '</div>' +
       '<div class="sh-act">' + (isNew ? '' : '<button class="del" id="ndel">Удалить</button>') + '<button class="pinb" id="npin">' + PIN + '<span></span></button><button class="save" id="nsave">Сохранить ♡</button></div></div>';
     sheet.classList.add('open'); document.body.classList.add('noscroll');
     var ta = document.getElementById('nt'), sh = sheet.querySelector('.sh');
@@ -185,7 +191,7 @@
     function paint() {
       sheet.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === x.k); });
       sheet.querySelectorAll('.colors button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-col') === x.col); });
-      sh.style.background = x.col;
+      sh.className = 'sh c' + colIdx(x.col);
       ta.placeholder = x.k === 'todo' ? 'Что подготовить: распечатки, динамометры, проверить тетради…' : 'Например: 8А — не сдали лабораторную, повторить тему…';
       var p = document.getElementById('npin'); p.classList.toggle('on', x.pin); p.querySelector('span').textContent = x.pin ? 'Закреплено' : 'Закрепить';
     }
@@ -288,7 +294,7 @@
     if (viewWeek === null) viewWeek = now.w;
     var w = viewWeek;
     page('', '', 'home');
-    var h = '<p class="dateline">' + heart(11) + ' Сегодня ' + longDate(today()) + ' ' + heart(11) + '</p>';
+    var h = '<p class="dateline">' + heart(11) + ' Сегодня ' + longDate(today()) + ' ' + heart(11) + '</p><div class="cols"><div class="col">';
     h += '<div class="week"><button class="round" id="wp" aria-label="Прошлая неделя">' + arrow(true) + '</button>' +
       '<a class="cal" href="#/weeks" aria-label="Все недели">' + calendar(30) + '</a>' +
       '<div class="mid"><b>Неделя ' + (w + 1) + '</b><span>' + range(w).replace('–', ' – ') + '</span>' + (w === now.w && !now.before ? '<em>текущая</em>' : '') + '</div>' +
@@ -299,13 +305,14 @@
     if (w !== now.w) h += '<button class="today" id="today">Вернуться к текущей неделе</button>';
     if (w === now.w) h += todayCard(now);
     h += prepCard(w);
+    h += '</div><div class="col">';
     h += '<section class="card"><div class="ch">' + bow(34) + '<h2>' + (w === now.w ? 'Уроки этой недели' : 'Уроки недели') + '</h2>' +
       '<span class="cheer">Ты можешь! ' + heart(16) + '</span></div><div class="rows">';
     var i = 0;
     COURSES.forEach(function (c) { lessonsOfWeek(c.id, w).forEach(function (n) { h += lessonRow(c.id, n, i++, true); }); });
     h += '</div></section>';
     h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Все уроки по классам</h2></div>' + classGrid() +
-      '<div class="cheerline">' + kitty(48) + '<span class="bubble">Всё получится! ' + heart(12) + '</span>' + bow(40) + '</div></section>';
+      '<div class="cheerline">' + kitty(48) + '<span class="bubble">Всё получится! ' + heart(12) + '</span>' + bow(40) + '</div></section></div></div>';
     app.innerHTML = h;
     document.getElementById('wp').onclick = function () { if (viewWeek > 0) { viewWeek--; home(); } };
     document.getElementById('wn').onclick = function () { if (viewWeek < WEEKS.length - 1) { viewWeek++; home(); } };
@@ -322,13 +329,13 @@
     app.innerHTML = '<p class="empty">Загрузка…</p>';
     var cw = nowWeek().w;
     load(c).then(function (j) {
-      var h = '';
+      var h = '<div class="cgrid">';
       j.sections.forEach(function (s) {
         h += '<section class="card secblock"><div class="sec">' + esc(s.title) + '</div><div class="rows">';
         s.lessons.forEach(function (l) { h += lessonRow(c, l.n, 0, false, weekOf(c, l.n) === cw); });
         h += '</div></section>';
       });
-      app.innerHTML = h;
+      app.innerHTML = h + '</div>';
       var cur = app.querySelector('.row.cur');
       if (cur) cur.scrollIntoView({ block: 'center' });
     }).catch(fail);
@@ -346,7 +353,7 @@
       var nb = '<button data-new data-c="' + c + '" data-n="' + n + '" data-k="note">' + heart(12) + ' Заметка</button>' +
         '<button data-new data-c="' + c + '" data-n="' + n + '" data-k="todo">' + bow(18) + ' Подготовить</button>' +
         (n < C[c].count ? '<button data-new data-c="' + c + '" data-n="' + (n + 1) + '" data-k="todo">' + bow(18) + ' К уроку ' + (n + 1) + '</button>' : '');
-      var h = '<div class="' + (isChem(c) ? 'chem' : '') + '"><div class="tools"><button id="fm" aria-label="Мельче">A−</button><button id="fp" aria-label="Крупнее">A+</button></div>' +
+      var h = '<div class="narrow' + (isChem(c) ? ' chem' : '') + '"><div class="tools"><button id="fm" aria-label="Мельче">A−</button><button id="fp" aria-label="Крупнее">A+</button></div>' +
         (todo.length ? '<div class="prep">' + bow(30) + '<div><b>Подготовить к этому уроку</b>' + todo.map(prepItem).join('') + '</div></div>' : '') +
         '<article class="lesson"><p class="meta">' + esc(C[c].name) + ' класс · ' + esc(sec.title) + '<br>' + esc(dayLabel(c, n)) + '</p>' +
         '<h3>Урок ' + n + '. ' + esc(L.t) + '</h3>' + L.h + '</article>' +
@@ -408,7 +415,7 @@
     var h = '<section class="card"><div class="ch">' + kitty(42) + '<h2>Мои заметки</h2><button class="addbtn" data-new data-c="' + (C[noteFilter] ? noteFilter : '') + '" data-k="' + (noteFilter === 'todo' ? 'todo' : 'note') + '">+ Новая</button></div>' +
       '<div class="chips">' + chips.map(function (c) { return '<button data-filter="' + c[0] + '" class="' + (noteFilter === c[0] ? 'on' : '') + (isChem(c[0]) ? ' chem' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="ngrid">' + list.map(noteCard).join('') + '</div>' : '<p class="empty">Пока пусто. Нажмите «+ Новая» ♡</p>') + '</section>';
-    h += '<section class="card" id="days"><div class="ch">' + calendar(28) + '<h2>Дни уроков</h2></div><p class="big muted">Отметьте, в какие дни недели идут уроки, — тогда на главной появится «Сегодня», а у уроков — точные даты.</p>';
+    h += '<div class="cols2"><section class="card" id="days"><div class="ch">' + calendar(28) + '<h2>Дни уроков</h2></div><p class="big muted">Отметьте, в какие дни недели идут уроки, — тогда на главной появится «Сегодня», а у уроков — точные даты.</p>';
     COURSES.forEach(function (c) {
       var ds = daysOf(c.id);
       h += '<div class="dayrow' + (c.subj === 'Химия' ? ' chem' : '') + '"><b>' + c.name + '</b><span class="dd">' +
@@ -416,15 +423,21 @@
         '</span><small>' + ds.length + '/' + c.perWeek + '</small></div>';
     });
     h += '</section>';
-    h += '<section class="card"><div class="ch">' + bow(34) + '<h2>Настройки</h2></div>' +
+    var th = store('theme') || 'auto';
+    h += '<div><section class="card"><div class="ch">' + bow(34) + '<h2>Настройки</h2></div>' +
+      '<div class="setrow"><span class="grow">Тема</span></div>' +
+      '<div class="seg themes">' + [['auto', 'Как в системе'], ['light', '☀ Светлая'], ['dark', '☾ Тёмная']].map(function (t) { return '<button data-theme-set="' + t[0] + '" class="' + (th === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="setrow"><span class="grow">Размер текста урока: <span id="fsv">' + fs + '</span></span><button id="fm">A−</button><button id="fp">A+</button></div></section>';
     h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Копия заметок</h2></div><p class="big muted">Заметки и дни уроков хранятся только на этом устройстве. Сохраните файл-копию, чтобы не потерять их или перенести на другой телефон.</p>' +
       '<div class="setrow"><button id="exp" class="wide">Сохранить копию</button><label class="wide filebtn">Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>';
     h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Значок на экране «Домой»</h2></div><div class="big"><ol>' +
       '<li>Откройте этот сайт в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой вверх).</li><li>Выберите «На экран «Домой»» и нажмите «Добавить».</li></ol>' +
       'Сайт будет открываться как приложение, даже без интернета.</div></section>' +
-      '<section class="card"><div class="ch">' + kitty(36) + '<h2>О сайте</h2></div><p class="big">Поурочные планы по КТП КАО 2026/27: физика 7–9 и химия 7–9 классов, ' + INDEX.length + ' уроков с заданиями и ответами.</p></section>';
+      '<section class="card"><div class="ch">' + kitty(36) + '<h2>О сайте</h2></div><p class="big">Поурочные планы по КТП КАО 2026/27: физика 7–9 и химия 7–9 классов, ' + INDEX.length + ' уроков с заданиями и ответами.</p></section></div></div>';
     app.innerHTML = h;
+    app.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.onclick = function () { var t = b.getAttribute('data-theme-set'); store('theme', t); applyTheme(); var y = window.scrollY; me(); window.scrollTo(0, y); };
+    });
     app.querySelectorAll('[data-filter]').forEach(function (b) { b.onclick = function () { noteFilter = b.getAttribute('data-filter'); me(); }; });
     app.querySelectorAll('[data-day]').forEach(function (b) {
       b.onclick = function () {
@@ -462,6 +475,17 @@
     };
     if (focus) { var el = document.getElementById(focus); if (el) el.scrollIntoView({ block: 'start' }); }
   }
+
+  // Тема: auto — как в системе; light / dark — выбрано вручную в Профиле.
+  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    var t = store('theme') || 'auto', root = document.documentElement;
+    if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    var dark = t === 'dark' || (t === 'auto' && darkMq && darkMq.matches);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#1f1720' : '#ffe6ef');
+  }
+  if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
+  applyTheme();
 
   function font(delta) {
     var v = parseInt(store('fs'), 10) || 18;
