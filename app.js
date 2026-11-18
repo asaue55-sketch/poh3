@@ -2,31 +2,37 @@
   var app = document.getElementById('app');
   var top = document.getElementById('top');
   var tabs = document.getElementById('tabs');
+  var sheet = document.getElementById('sheet');
   var C = {}; COURSES.forEach(function (c) { C[c.id] = c; });
   var cache = {};
   var DAYN = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  var DAYF = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
   // ---------- рисунки ----------
-  var BERRY = '#c23b74', GREEN = '#2d8a55', LINE = '#5a3446';
+  var BERRY = '#d23a6e', RED = '#e8344e', GREEN = '#2a8a57', LINE = '#3d2633', MINTBOW = '#4cbf7f';
   function heart(s, c) { return '<svg class="h" width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><path fill="' + (c || '#f06a9f') + '" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.9 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>'; }
   function bow(s, c) {
-    c = c || '#f06a9f';
+    c = c || RED;
     return '<svg class="bow" width="' + s + '" height="' + s * 0.7 + '" viewBox="0 0 40 28"><path fill="' + c + '" stroke="' + LINE + '" stroke-width="1.6" stroke-linejoin="round" d="M20 14C14 4 3 1 3 8v12c0 7 11 4 17-6zM20 14c6-10 17-13 17-6v12c0 7-11 4-17-6z"/>' +
-      '<path fill="#fff" opacity=".55" d="M7 8c2-2 6 0 8 3-3 1-6 1-8-3zM33 8c-2-2-6 0-8 3 3 1 6 1 8-3z"/>' +
-      '<ellipse cx="20" cy="14" rx="5" ry="5.5" fill="' + c + '" stroke="' + LINE + '" stroke-width="1.6"/><ellipse cx="18.6" cy="12.4" rx="1.6" ry="1.2" fill="#fff" opacity=".7"/></svg>';
+      '<path fill="#fff" opacity=".5" d="M7 8c2-2 6 0 8 3-3 1-6 1-8-3zM33 8c-2-2-6 0-8 3 3 1 6 1 8-3z"/>' +
+      '<ellipse cx="20" cy="14" rx="5" ry="5.5" fill="' + c + '" stroke="' + LINE + '" stroke-width="1.6"/><ellipse cx="18.6" cy="12.4" rx="1.6" ry="1.2" fill="#fff" opacity=".6"/></svg>';
   }
-  // Котёнок: свой рисунок (кремовый, улыбающиеся глазки, бантик на макушке).
-  function kitten(s, bowc) {
-    bowc = bowc || '#f06a9f';
-    return '<svg class="kit" width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-      '<path fill="#fffaf3" stroke="' + LINE + '" stroke-width="2.2" stroke-linejoin="round" d="M10 30 8 9c0-2 2-3 4-2l13 9c4-1 10-1 14 0l13-9c2-1 4 0 4 2l-2 21c3 4 4 8 4 11 0 11-11 18-26 18S6 52 6 41c0-3 1-7 4-11z"/>' +
-      '<path fill="#ffc6da" d="M13 12l9 6-7 5zM51 12l-9 6 7 5z"/>' +
-      '<path fill="none" stroke="' + LINE + '" stroke-width="2.4" stroke-linecap="round" d="M19 38q3.5-4 7 0M38 38q3.5-4 7 0"/>' +
-      '<ellipse cx="16" cy="45" rx="4.5" ry="3" fill="#ffb3cf" opacity=".75"/><ellipse cx="48" cy="45" rx="4.5" ry="3" fill="#ffb3cf" opacity=".75"/>' +
-      '<path fill="#f27aa6" d="M29.5 42h5l-2.5 3z"/>' +
-      '<path fill="none" stroke="' + LINE + '" stroke-width="1.8" stroke-linecap="round" d="M32 45q-1.8 3-4 1.4M32 45q1.8 3 4 1.4"/>' +
-      '<path stroke="' + LINE + '" stroke-width="1.5" stroke-linecap="round" d="M3 40l8 1M3 46l8-1M61 40l-8 1M61 46l-8-1"/>' +
-      '<g transform="translate(22 9)"><path fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.6" stroke-linejoin="round" d="M10 7C7 2 1 0 1 4v6c0 4 6 2 9-3zM10 7c3-5 9-7 9-3v6c0 4-6 2-9-3z"/><circle cx="10" cy="7" r="3" fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.6"/></g>' +
+  // Котёнок Мими — свой персонаж сайта: белая круглая мордочка, блестящие глазки,
+  // носик-сердечко, улыбка «ω», румянец и бантик между ушками.
+  function kitty(s, bowc) {
+    bowc = bowc || RED;
+    return '<svg class="kit" width="' + s + '" height="' + Math.round(s * 0.9) + '" viewBox="-2 -4 68 62">' +
+      '<path fill="#fff" stroke="' + LINE + '" stroke-width="2.3" stroke-linejoin="round" d="M12 22 9.5 5.5c-.3-2.2 1.6-3.4 3.4-2.2L25 11.5M52 22l2.5-16.5c.3-2.2-1.6-3.4-3.4-2.2L39 11.5"/>' +
+      '<path fill="#ffd3e2" d="M13.5 17.5 12.6 8l7.4 5zM50.5 17.5l.9-9.5-7.4 5z"/>' +
+      '<path fill="#fff" stroke="' + LINE + '" stroke-width="2.3" stroke-linejoin="round" d="M32 10c15.5 0 27 9 27 22 0 3-1 5.5-2.5 7.5l3 1.5-3.6 1.4C51 49 42.5 53 32 53s-19-4-23.9-10.6L4.5 41l3-1.5C6 37.5 5 35 5 32 5 19 16.5 10 32 10z"/>' +
+      '<ellipse cx="21.5" cy="31.5" rx="3.6" ry="4.4" fill="' + LINE + '"/><ellipse cx="42.5" cy="31.5" rx="3.6" ry="4.4" fill="' + LINE + '"/>' +
+      '<circle cx="22.8" cy="29.8" r="1.5" fill="#fff"/><circle cx="43.8" cy="29.8" r="1.5" fill="#fff"/><circle cx="20.6" cy="33.4" r=".7" fill="#fff"/><circle cx="41.6" cy="33.4" r=".7" fill="#fff"/>' +
+      '<ellipse cx="14.5" cy="39.5" rx="4.6" ry="2.8" fill="#ffb3cc" opacity=".8"/><ellipse cx="49.5" cy="39.5" rx="4.6" ry="2.8" fill="#ffb3cc" opacity=".8"/>' +
+      '<path fill="#f5729f" d="M32 39.8c-.7-1.4-3.6-1.6-3.3.6.2 1.2 3.3 3 3.3 3s3.1-1.8 3.3-3c.3-2.2-2.6-2-3.3-.6z"/>' +
+      '<path fill="none" stroke="' + LINE + '" stroke-width="1.8" stroke-linecap="round" d="M32 43q-1.6 2.8-3.8 1.2M32 43q1.6 2.8 3.8 1.2"/>' +
+      '<g transform="translate(20 -1)"><path fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.9" stroke-linejoin="round" d="M12 9C8.5 2.5 1.5 1.5 1.5 6v6c0 4.5 7 3.5 10.5-3zM12 9c3.5-6.5 10.5-7.5 10.5-3v6c0 4.5-7 3.5-10.5-3z"/>' +
+      '<circle cx="12" cy="9" r="3.4" fill="' + bowc + '" stroke="' + LINE + '" stroke-width="1.9"/><ellipse cx="5.8" cy="5.8" rx="1.8" ry="1.2" fill="#fff" opacity=".55"/></g>' +
       '</svg>';
   }
   function calendar(s) {
@@ -41,6 +47,8 @@
   }
   function chev(c) { return '<svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
   function arrow(left) { return '<svg width="14" height="20" viewBox="0 0 10 16"><path d="' + (left ? 'M8 2 2 8l6 6' : 'M2 2l6 6-6 6') + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  var PIN = '<svg width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>';
+  var PEN = '<svg width="13" height="13" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var NAV = {
     home: '<path d="M4 13 14 4l10 9M7 11v12h5v-7h4v7h5V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
     book: '<path d="M14 7c-3-2-7-2-10-1v16c3-1 7-1 10 1 3-2 7-2 10-1V6c-3-1-7-1-10 1zM14 7v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -56,11 +64,19 @@
   function d(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function dm(dt) { return ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2); }
   function range(w) { return dm(d(WEEKS[w][0])) + '–' + dm(d(WEEKS[w][1])); }
-  function isChem(c) { return C[c].subj === 'Химия'; }
+  function isChem(c) { return C[c] && C[c].subj === 'Химия'; }
+  function today() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+  function addDays(t, k) { var r = new Date(t); r.setDate(r.getDate() + k); return r; }
+  function same(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function longDate(t) { return DAYF[t.getDay()] + ', ' + t.getDate() + ' ' + MON[t.getMonth()]; }
+  function toast(msg) {
+    var el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    document.body.appendChild(el); setTimeout(function () { el.classList.add('out'); }, 1800); setTimeout(function () { el.remove(); }, 2300);
+  }
 
   // Номер текущей учебной недели (с 0); before = сейчас каникулы перед этой неделей.
   function nowWeek() {
-    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var t = today();
     for (var i = 0; i < WEEKS.length; i++) {
       var a = d(WEEKS[i][0]), b = d(WEEKS[i][1]);
       a.setDate(a.getDate() - ((a.getDay() + 6) % 7));
@@ -76,14 +92,22 @@
     for (var n = w * pw + 1; n <= (w + 1) * pw && n <= C[c].count; n++) r.push(n);
     return r;
   }
+
+  // Дни уроков: из Профиля (на этом устройстве) или из schedule.js.
+  function userDays() { try { return JSON.parse(store('days') || 'null') || {}; } catch (e) { return {}; } }
+  function daysOf(c) { var u = userDays()[c]; if (u && u.length) return u; return ((window.DAYS || {})[c]) || []; }
+  function hasDays() { return COURSES.some(function (c) { return daysOf(c.id).length; }); }
+  function lessonDate(c, n) {
+    var w = weekOf(c, n), days = daysOf(c), k = (n - 1) % C[c].perWeek;
+    if (w < 0 || w >= WEEKS.length || !days[k]) return null;
+    var a = d(WEEKS[w][0]); a.setDate(a.getDate() - ((a.getDay() + 6) % 7) + days[k] - 1);
+    return a;
+  }
   function dayLabel(c, n) {
-    var w = weekOf(c, n), days = (window.DAYS || {})[c] || [];
-    var k = (n - 1) % C[c].perWeek;
+    var w = weekOf(c, n);
     if (w < 0 || w >= WEEKS.length) return '';
-    if (days[k]) {
-      var a = d(WEEKS[w][0]); a.setDate(a.getDate() - ((a.getDay() + 6) % 7) + days[k] - 1);
-      return DAYN[a.getDay()] + ', ' + dm(a);
-    }
+    var a = lessonDate(c, n);
+    if (a) return DAYN[a.getDay()] + ', ' + dm(a) + (same(a, today()) ? ' · сегодня' : '');
     return 'Неделя ' + (w + 1) + ' · ' + range(w);
   }
   function titleOf(c, n) {
@@ -96,35 +120,127 @@
     return fetch('data/' + c + '.json').then(function (r) { return r.json(); }).then(function (j) { cache[c] = j; return j; });
   }
 
+  // ---------- заметки ----------
+  var COLORS = ['#ffffff', '#ffe0ec', '#fff1bf', '#dcf4e5', '#e1ebff', '#efe2ff'];
+  function notes() { try { return JSON.parse(store('notes') || '[]'); } catch (e) { return []; } }
+  function saveNotes(a) { store('notes', JSON.stringify(a)); }
+  function findNote(id) { return notes().filter(function (x) { return x.id === id; })[0]; }
+  function sortNotes(a) {
+    return a.slice().sort(function (x, y) {
+      return (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (x.done ? 1 : 0) - (y.done ? 1 : 0) || y.t - x.t;
+    });
+  }
+  function upsert(x) {
+    var a = notes(), i;
+    for (i = 0; i < a.length; i++) if (a[i].id === x.id) break;
+    a[i] = x; saveNotes(a);
+  }
+  function removeNote(id) { saveNotes(notes().filter(function (x) { return x.id !== id; })); }
+  function setDone(id, v) { var x = findNote(id); if (x) { x.done = v; upsert(x); } }
+  var NM = {};
+  function noteMap() {
+    var m = {};
+    notes().forEach(function (x) {
+      if (!x.c || !x.n) return;
+      var k = x.c + '/' + x.n; m[k] = m[k] || { n: 0, todo: 0 };
+      m[k].n++; if (x.k === 'todo' && !x.done) m[k].todo++;
+    });
+    return m;
+  }
+  function openTodos() { return notes().filter(function (x) { return x.k === 'todo' && !x.done; }).length; }
+  function noteTag(x) {
+    if (!x.c || !C[x.c]) return '<span class="ntag gen">Общее</span>';
+    return '<a class="ntag' + (isChem(x.c) ? ' chem' : '') + '" href="' + (x.n ? '#/l/' + x.c + '/' + x.n : '#/c/' + x.c) + '">' + esc(C[x.c].name) + (x.n ? ' · урок ' + x.n : '') + '</a>';
+  }
+  function noteCard(x) {
+    var txt = esc(x.text).replace(/\n/g, '<br>');
+    var body = x.k === 'todo'
+      ? '<label class="chk"><input type="checkbox" data-done="' + x.id + '"' + (x.done ? ' checked' : '') + '><i></i><span>' + txt + '</span></label>'
+      : '<p>' + txt + '</p>';
+    return '<div class="nc' + (x.done ? ' done' : '') + '" style="background:' + esc(x.col || '#fff') + '" data-edit="' + x.id + '">' +
+      '<div class="nct">' + noteTag(x) + (x.k === 'todo' ? '<span class="kind">подготовить</span>' : '') + (x.pin ? '<span class="pin">' + PIN + '</span>' : '') + '</div>' +
+      body + '<small>' + dm(new Date(x.t)) + ' ' + PEN + '</small></div>';
+  }
+  function prepItem(x) {
+    return '<label class="chk pi' + (x.done ? ' done' : '') + '"><input type="checkbox" data-done="' + x.id + '"' + (x.done ? ' checked' : '') + '><i></i><span>' +
+      esc(x.text).replace(/\n/g, '<br>') + (x.c && C[x.c] ? ' <em>' + esc(C[x.c].name) + (x.n ? ' · ' + x.n : '') + '</em>' : '') + '</span></label>';
+  }
+
+  // Окно заметки
+  function closeSheet() { sheet.classList.remove('open'); sheet.innerHTML = ''; document.body.classList.remove('noscroll'); }
+  function openEditor(src) {
+    var isNew = !src.id;
+    var x = { id: src.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), c: src.c || '', n: src.n || 0, k: src.k || 'note', text: src.text || '', col: src.col || '#ffffff', pin: !!src.pin, done: !!src.done, t: src.t || Date.now() };
+    var opts = '<option value="">Общее (без класса)</option>' + COURSES.map(function (c) { return '<option value="' + c.id + '"' + (x.c === c.id ? ' selected' : '') + '>' + c.name + '</option>'; }).join('');
+    sheet.innerHTML = '<div class="sh-bg" data-close></div><div class="sh" role="dialog" aria-label="Заметка">' +
+      '<div class="sh-h">' + kitty(38) + '<h3>' + (isNew ? 'Новая заметка' : 'Заметка') + '</h3><button class="x" data-close aria-label="Закрыть">×</button></div>' +
+      '<div class="seg"><button data-k="note">' + heart(13) + ' Заметка</button><button data-k="todo">' + bow(20) + ' Подготовить</button></div>' +
+      '<textarea id="nt" rows="5"></textarea>' +
+      '<div class="frow"><select id="nc" aria-label="Класс">' + opts + '</select><input id="nn" type="number" inputmode="numeric" min="1" placeholder="Урок №" aria-label="Номер урока" value="' + (x.n || '') + '"></div>' +
+      '<div class="colors">' + COLORS.map(function (c) { return '<button data-col="' + c + '" style="background:' + c + '" aria-label="Цвет"></button>'; }).join('') + '</div>' +
+      '<div class="sh-act">' + (isNew ? '' : '<button class="del" id="ndel">Удалить</button>') + '<button class="pinb" id="npin">' + PIN + '<span></span></button><button class="save" id="nsave">Сохранить ♡</button></div></div>';
+    sheet.classList.add('open'); document.body.classList.add('noscroll');
+    var ta = document.getElementById('nt'), sh = sheet.querySelector('.sh');
+    ta.value = x.text;
+    function paint() {
+      sheet.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === x.k); });
+      sheet.querySelectorAll('.colors button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-col') === x.col); });
+      sh.style.background = x.col;
+      ta.placeholder = x.k === 'todo' ? 'Что подготовить: распечатки, динамометры, проверить тетради…' : 'Например: 8А — не сдали лабораторную, повторить тему…';
+      var p = document.getElementById('npin'); p.classList.toggle('on', x.pin); p.querySelector('span').textContent = x.pin ? 'Закреплено' : 'Закрепить';
+    }
+    paint();
+    sheet.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { x.k = b.getAttribute('data-k'); paint(); }; });
+    sheet.querySelectorAll('.colors button').forEach(function (b) { b.onclick = function () { x.col = b.getAttribute('data-col'); paint(); }; });
+    document.getElementById('npin').onclick = function () { x.pin = !x.pin; paint(); };
+    if (!isNew) document.getElementById('ndel').onclick = function () {
+      if (confirm('Удалить эту заметку?')) { removeNote(x.id); closeSheet(); route(); toast('Заметка удалена'); }
+    };
+    document.getElementById('nsave').onclick = function () {
+      x.text = ta.value.trim();
+      if (!x.text) { ta.focus(); toast('Напишите текст заметки ♡'); return; }
+      x.c = document.getElementById('nc').value;
+      var n = parseInt(document.getElementById('nn').value, 10) || 0;
+      x.n = x.c && n > 0 ? Math.min(n, C[x.c].count) : 0;
+      upsert(x); closeSheet(); route(); toast('Сохранено ♡');
+    };
+    if (isNew) setTimeout(function () { ta.focus(); }, 60);
+  }
+
   // ---------- шапка и меню ----------
   function header(title, back) {
     if (!title) {
-      top.innerHTML = '<div class="deco-l">' + heart(18, '#f9b3cd') + '<div style="margin:2px 0 0 14px">' + kitten(54) + '</div></div>' +
+      top.innerHTML = '<div class="deco-l">' + kitty(58) + '</div>' +
         '<div class="brand">' + heart(16) + '<h1>Уроки</h1>' + heart(16) + '</div>' +
-        '<div class="deco-r"><a href="#/s/" class="round" aria-label="Поиск">' + nav('search') + '</a><div style="margin:8px 0 0 -6px">' + bow(42) + '</div></div>';
+        '<div class="deco-r"><a href="#/s/" class="round" aria-label="Поиск">' + nav('search') + '</a></div>';
     } else {
       top.innerHTML = '<div class="sub"><a class="round" href="' + back + '" aria-label="Назад">' + arrow(true) + '</a><h1>' + esc(title) + '</h1>' +
         '<a href="#/s/" class="round" aria-label="Поиск">' + nav('search') + '</a></div>';
     }
     document.title = title ? title + ' · Уроки' : 'Уроки';
   }
+  var curTab = 'home';
   function setTabs(on) {
+    curTab = on;
     var items = [['home', '#/', 'Главная', 'home'], ['book', '#/classes', 'Уроки', 'lessons'], ['cal', '#/weeks', 'Расписание', 'weeks'], ['stat', '#/stats', 'Статистика', 'stats'], ['me', '#/me', 'Профиль', 'me']];
+    var od = openTodos();
     tabs.innerHTML = items.map(function (t) {
-      var ic = t[0] === 'me' ? kitten(28) : nav(t[0]);
-      return '<a href="' + t[1] + '" class="' + (on === t[3] ? 'on' : '') + '">' + ic + '<span>' + t[2] + '</span></a>';
+      var ic = t[0] === 'me' ? kitty(30) : nav(t[0]);
+      var badge = t[0] === 'me' && od ? '<b class="tb">' + od + '</b>' : '';
+      return '<a href="' + t[1] + '" class="' + (on === t[3] ? 'on' : '') + '"><span class="ti">' + ic + badge + '</span><span>' + t[2] + '</span></a>';
     }).join('');
   }
-  function page(title, back, tab) { header(title, back); setTabs(tab); window.scrollTo(0, 0); }
+  function page(title, back, tab) { NM = noteMap(); header(title, back); setTabs(tab); window.scrollTo(0, 0); }
 
   function lessonRow(c, n, i, showPill, cur) {
-    var ch = isChem(c);
+    var ch = isChem(c), m = NM[c + '/' + n];
     var left = showPill
-      ? '<span class="pill">' + (i % 2 ? bow(28, ch ? '#5cc287' : '#f06a9f') : kitten(30, ch ? '#5cc287' : '#f06a9f')) + esc(C[c].name) + '</span>'
+      ? '<span class="pill">' + (i % 2 ? bow(26, ch ? MINTBOW : RED) : kitty(30, ch ? MINTBOW : RED)) + esc(C[c].name) + '</span>'
       : '<span class="num">' + n + '</span>';
+    var badge = m ? '<span class="nb' + (m.todo ? ' todo' : '') + '" title="Заметки">' + PEN + m.n + '</span>' : '';
     return '<a class="row' + (ch ? ' chem' : '') + (cur ? ' cur' : '') + '" href="#/l/' + c + '/' + n + '">' + left +
       '<span class="txt">' + (showPill ? 'Урок ' + n + '. ' : '') + esc(titleOf(c, n)) + '<small>' + esc(dayLabel(c, n)) + '</small></span>' +
-      '<span class="end">' + heart(14, ch ? '#7fd0a0' : '#f48bb5') + chev() + '</span></a>';
+      '<span class="end">' + badge + chev() + '</span></a>';
   }
   function classGrid() {
     var h = '<div class="grid">';
@@ -138,26 +254,58 @@
 
   // ---------- страницы ----------
   var viewWeek = null;
+
+  // Ближайший учебный день с уроками (сегодня или позже) — по дням из Профиля.
+  function todayCard(now) {
+    if (!hasDays()) {
+      return '<a class="hint" href="#/me/days">' + kitty(40) + '<span><b>Привяжите уроки к дням недели</b>Отметьте в Профиле, в какие дни идут уроки, — и здесь появится план на сегодня.</span>' + chev(BERRY) + '</a>';
+    }
+    var t = today(), list = [];
+    for (var w = now.w; w <= now.w + 2 && w < WEEKS.length; w++) {
+      COURSES.forEach(function (c) {
+        lessonsOfWeek(c.id, w).forEach(function (n) { var dt = lessonDate(c.id, n); if (dt && dt >= t) list.push({ c: c.id, n: n, dt: dt }); });
+      });
+    }
+    if (!list.length) return '';
+    var first = list.reduce(function (a, b) { return b.dt < a.dt ? b : a; }).dt;
+    var day = list.filter(function (x) { return same(x.dt, first); });
+    var label = same(first, t) ? 'Сегодня' : same(first, addDays(t, 1)) ? 'Завтра' : 'Ближайшие уроки';
+    var h = '<section class="card todaycard"><div class="ch">' + kitty(40) + '<h2>' + label + '</h2><span class="dpill">' + DAYN[first.getDay()] + ', ' + dm(first) + '</span></div><div class="rows">';
+    day.forEach(function (x, i) { h += lessonRow(x.c, x.n, i, true); });
+    return h + '</div></section>';
+  }
+  function prepCard(w) {
+    var inWeek = {};
+    COURSES.forEach(function (c) { lessonsOfWeek(c.id, w).forEach(function (n) { inWeek[c.id + '/' + n] = 1; }); });
+    var list = sortNotes(notes().filter(function (x) { return x.k === 'todo' && !x.done && (!x.n || inWeek[x.c + '/' + x.n]); }));
+    if (!list.length) return '';
+    return '<section class="card prepcard"><div class="ch">' + bow(34) + '<h2>Подготовить</h2><a class="more" href="#/me">все заметки</a></div>' +
+      list.map(prepItem).join('') + '</section>';
+  }
+
   function home() {
     var now = nowWeek();
     if (viewWeek === null) viewWeek = now.w;
     var w = viewWeek;
     page('', '', 'home');
-    var h = '<div class="week"><button class="round" id="wp" aria-label="Прошлая неделя">' + arrow(true) + '</button>' +
+    var h = '<p class="dateline">' + heart(11) + ' Сегодня ' + longDate(today()) + ' ' + heart(11) + '</p>';
+    h += '<div class="week"><button class="round" id="wp" aria-label="Прошлая неделя">' + arrow(true) + '</button>' +
       '<a class="cal" href="#/weeks" aria-label="Все недели">' + calendar(30) + '</a>' +
-      '<div class="mid"><b>Неделя ' + (w + 1) + '</b><span>' + range(w).replace('–', ' – ') + '</span></div>' +
-      '<span class="cat">' + kitten(50) + '</span>' +
+      '<div class="mid"><b>Неделя ' + (w + 1) + '</b><span>' + range(w).replace('–', ' – ') + '</span>' + (w === now.w && !now.before ? '<em>текущая</em>' : '') + '</div>' +
       '<button class="round" id="wn" aria-label="Следующая неделя">' + arrow(false) + '</button></div>';
     if (w === now.w && now.before && w > 0) h += '<p class="note">Сейчас каникулы ♡ Показана следующая учебная неделя.</p>';
     if (w === now.w && now.before && w === 0) h += '<p class="note">Учебный год ещё не начался.</p>';
+    if (now.after && w === now.w) h += '<p class="note">Учебный год закончился ♡ Хорошего лета!</p>';
     if (w !== now.w) h += '<button class="today" id="today">Вернуться к текущей неделе</button>';
-    h += '<section class="card"><div class="ch">' + bow(34) + '<h2>' + (w === now.w ? 'Уроки этой недели' : 'Уроки недели') + '</h2>' + heart(14) +
+    if (w === now.w) h += todayCard(now);
+    h += prepCard(w);
+    h += '<section class="card"><div class="ch">' + bow(34) + '<h2>' + (w === now.w ? 'Уроки этой недели' : 'Уроки недели') + '</h2>' +
       '<span class="cheer">Ты можешь! ' + heart(16) + '</span></div><div class="rows">';
     var i = 0;
     COURSES.forEach(function (c) { lessonsOfWeek(c.id, w).forEach(function (n) { h += lessonRow(c.id, n, i++, true); }); });
     h += '</div></section>';
     h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Все уроки по классам</h2></div>' + classGrid() +
-      '<div class="cheerline">' + kitten(44) + '<span class="bubble">Всё получится! ' + heart(12) + '</span>' + bow(40) + '</div></section>';
+      '<div class="cheerline">' + kitty(48) + '<span class="bubble">Всё получится! ' + heart(12) + '</span>' + bow(40) + '</div></section>';
     app.innerHTML = h;
     document.getElementById('wp').onclick = function () { if (viewWeek > 0) { viewWeek--; home(); } };
     document.getElementById('wn').onclick = function () { if (viewWeek < WEEKS.length - 1) { viewWeek++; home(); } };
@@ -193,9 +341,19 @@
       var L, sec;
       j.sections.forEach(function (s) { s.lessons.forEach(function (l) { if (l.n === n) { L = l; sec = s; } }); });
       if (!L) { app.innerHTML = '<p class="empty">Урок не найден</p>'; return; }
+      var mine = sortNotes(notes().filter(function (x) { return x.c === c && x.n === n; }));
+      var todo = mine.filter(function (x) { return x.k === 'todo' && !x.done; });
+      var nb = '<button data-new data-c="' + c + '" data-n="' + n + '" data-k="note">' + heart(12) + ' Заметка</button>' +
+        '<button data-new data-c="' + c + '" data-n="' + n + '" data-k="todo">' + bow(18) + ' Подготовить</button>' +
+        (n < C[c].count ? '<button data-new data-c="' + c + '" data-n="' + (n + 1) + '" data-k="todo">' + bow(18) + ' К уроку ' + (n + 1) + '</button>' : '');
       var h = '<div class="' + (isChem(c) ? 'chem' : '') + '"><div class="tools"><button id="fm" aria-label="Мельче">A−</button><button id="fp" aria-label="Крупнее">A+</button></div>' +
+        (todo.length ? '<div class="prep">' + bow(30) + '<div><b>Подготовить к этому уроку</b>' + todo.map(prepItem).join('') + '</div></div>' : '') +
         '<article class="lesson"><p class="meta">' + esc(C[c].name) + ' класс · ' + esc(sec.title) + '<br>' + esc(dayLabel(c, n)) + '</p>' +
-        '<h3>Урок ' + n + '. ' + esc(L.t) + '</h3>' + L.h + '</article><div class="pager">' +
+        '<h3>Урок ' + n + '. ' + esc(L.t) + '</h3>' + L.h + '</article>' +
+        '<section class="card lnotes"><div class="ch">' + kitty(36) + '<h2>Заметки к уроку</h2></div>' +
+        (mine.length ? '<div class="ngrid">' + mine.map(noteCard).join('') + '</div>' : '<p class="empty sm">Здесь можно записать, что получилось, что не успели и что подготовить ♡</p>') +
+        '<div class="qadd">' + nb + '</div></section>' +
+        '<div class="pager">' +
         '<button id="pv"' + (n > 1 ? '' : ' disabled') + '><small>‹ Назад</small>' + (n > 1 ? 'Урок ' + (n - 1) : '') + '</button>' +
         '<button class="n" id="nx"' + (n < C[c].count ? '' : ' disabled') + '><small>Вперёд ›</small>' + (n < C[c].count ? 'Урок ' + (n + 1) : '') + '</button></div></div>';
       app.innerHTML = h;
@@ -214,9 +372,10 @@
         var prevEnd = d(WEEKS[w - 1][1]), start = d(WEEKS[w][0]);
         if ((start - prevEnd) / 864e5 > 3) h += '<div class="gap">каникулы ♡</div>';
       }
-      h += '<a class="weekrow' + (w === cw ? ' cur' : '') + '" href="#/w/' + w + '"><b>Неделя ' + (w + 1) + '</b><span>' + range(w) + '</span>' + chev(BERRY) + '</a>';
+      h += '<a class="weekrow' + (w === cw ? ' cur' : '') + '" href="#/w/' + w + '"><b>Неделя ' + (w + 1) + '</b><span>' + range(w) + '</span>' + (w === cw ? '<em>сейчас</em>' : '') + chev(BERRY) + '</a>';
     }
     app.innerHTML = h + '</div></section>';
+    var cur = app.querySelector('.weekrow.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
   }
 
   function stats() {
@@ -230,21 +389,78 @@
       h += '<div class="stat' + (c.subj === 'Химия' ? ' chem' : '') + '"><span class="lbl">' + c.name + '</span><span class="bar"><i style="width:' + Math.round(100 * k / c.count) + '%"></i></span><span class="v">' + k + ' из ' + c.count + '</span></div>';
     });
     h += '<p class="big">Всего: <b>' + allDone + ' из ' + all + '</b> уроков. Учебная неделя ' + Math.min(done || 1, WEEKS.length) + ' из ' + WEEKS.length + '.</p>' +
-      '<div class="cheerline">' + kitten(44) + '<span class="bubble">Ты молодец! ' + heart(12) + '</span>' + bow(40) + '</div></section>';
+      '<div class="cheerline">' + kitty(48) + '<span class="bubble">Ты молодец! ' + heart(12) + '</span>' + bow(40) + '</div></section>';
     app.innerHTML = h;
   }
 
-  function me() {
+  var noteFilter = 'all';
+  function me(focus) {
     page('Профиль', '#/', 'me');
     var fs = parseInt(store('fs'), 10) || 18;
-    app.innerHTML = '<section class="card"><div class="ch">' + kitten(40) + '<h2>Настройки</h2></div>' +
-      '<div class="setrow"><span class="grow">Размер текста урока: <span id="fsv">' + fs + '</span></span><button id="fm">A−</button><button id="fp">A+</button></div></section>' +
-      '<section class="card"><div class="ch">' + heart(20) + '<h2>Значок на экране «Домой»</h2></div><div class="big"><ol>' +
+    var all = sortNotes(notes());
+    var chips = [['all', 'Все'], ['todo', 'Подготовить']].concat(COURSES.map(function (c) { return [c.id, c.name]; })).concat([['gen', 'Общее']]);
+    var list = all.filter(function (x) {
+      if (noteFilter === 'all') return true;
+      if (noteFilter === 'todo') return x.k === 'todo' && !x.done;
+      if (noteFilter === 'gen') return !x.c;
+      return x.c === noteFilter;
+    });
+    var h = '<section class="card"><div class="ch">' + kitty(42) + '<h2>Мои заметки</h2><button class="addbtn" data-new data-c="' + (C[noteFilter] ? noteFilter : '') + '" data-k="' + (noteFilter === 'todo' ? 'todo' : 'note') + '">+ Новая</button></div>' +
+      '<div class="chips">' + chips.map(function (c) { return '<button data-filter="' + c[0] + '" class="' + (noteFilter === c[0] ? 'on' : '') + (isChem(c[0]) ? ' chem' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      (list.length ? '<div class="ngrid">' + list.map(noteCard).join('') + '</div>' : '<p class="empty">Пока пусто. Нажмите «+ Новая» ♡</p>') + '</section>';
+    h += '<section class="card" id="days"><div class="ch">' + calendar(28) + '<h2>Дни уроков</h2></div><p class="big muted">Отметьте, в какие дни недели идут уроки, — тогда на главной появится «Сегодня», а у уроков — точные даты.</p>';
+    COURSES.forEach(function (c) {
+      var ds = daysOf(c.id);
+      h += '<div class="dayrow' + (c.subj === 'Химия' ? ' chem' : '') + '"><b>' + c.name + '</b><span class="dd">' +
+        [1, 2, 3, 4, 5, 6].map(function (k) { return '<button data-day="' + c.id + ':' + k + '" class="' + (ds.indexOf(k) >= 0 ? 'on' : '') + '">' + DAYN[k] + '</button>'; }).join('') +
+        '</span><small>' + ds.length + '/' + c.perWeek + '</small></div>';
+    });
+    h += '</section>';
+    h += '<section class="card"><div class="ch">' + bow(34) + '<h2>Настройки</h2></div>' +
+      '<div class="setrow"><span class="grow">Размер текста урока: <span id="fsv">' + fs + '</span></span><button id="fm">A−</button><button id="fp">A+</button></div></section>';
+    h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Копия заметок</h2></div><p class="big muted">Заметки и дни уроков хранятся только на этом устройстве. Сохраните файл-копию, чтобы не потерять их или перенести на другой телефон.</p>' +
+      '<div class="setrow"><button id="exp" class="wide">Сохранить копию</button><label class="wide filebtn">Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>';
+    h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Значок на экране «Домой»</h2></div><div class="big"><ol>' +
       '<li>Откройте этот сайт в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой вверх).</li><li>Выберите «На экран «Домой»» и нажмите «Добавить».</li></ol>' +
       'Сайт будет открываться как приложение, даже без интернета.</div></section>' +
-      '<section class="card"><div class="ch">' + bow(34) + '<h2>О сайте</h2></div><p class="big">Поурочные планы по КТП КАО 2026/27: физика 7–9 и химия 7–9 классов, ' + INDEX.length + ' уроков с заданиями и ответами.</p></section>';
+      '<section class="card"><div class="ch">' + kitty(36) + '<h2>О сайте</h2></div><p class="big">Поурочные планы по КТП КАО 2026/27: физика 7–9 и химия 7–9 классов, ' + INDEX.length + ' уроков с заданиями и ответами.</p></section>';
+    app.innerHTML = h;
+    app.querySelectorAll('[data-filter]').forEach(function (b) { b.onclick = function () { noteFilter = b.getAttribute('data-filter'); me(); }; });
+    app.querySelectorAll('[data-day]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.getAttribute('data-day').split(':'), c = p[0], k = +p[1];
+        var u = userDays(), ds = daysOf(c).slice(), i = ds.indexOf(k);
+        if (i >= 0) ds.splice(i, 1);
+        else if (ds.length >= C[c].perWeek) { toast(C[c].name + ': ' + C[c].perWeek + ' ' + (C[c].perWeek === 1 ? 'урок' : 'урока') + ' в неделю — сначала снимите другой день'); return; }
+        else ds.push(k);
+        ds.sort(); u[c] = ds; store('days', JSON.stringify(u));
+        var y = window.scrollY; me(); window.scrollTo(0, y);
+      };
+    });
     document.getElementById('fm').onclick = function () { font(-1); document.getElementById('fsv').textContent = store('fs'); };
     document.getElementById('fp').onclick = function () { font(1); document.getElementById('fsv').textContent = store('fs'); };
+    document.getElementById('exp').onclick = function () {
+      var blob = new Blob([JSON.stringify({ v: 1, notes: notes(), days: userDays() }, null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      var t = today(); a.download = 'uroki-zametki-' + t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    document.getElementById('imp').onchange = function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var j = JSON.parse(r.result), have = {}, a = notes(), k = 0;
+          a.forEach(function (x) { have[x.id] = 1; });
+          (j.notes || []).forEach(function (x) { if (x && x.id && x.text && !have[x.id]) { a.push(x); k++; } });
+          saveNotes(a);
+          if (j.days && typeof j.days === 'object') store('days', JSON.stringify(j.days));
+          toast('Загружено заметок: ' + k); me();
+        } catch (err) { toast('Не получилось прочитать файл'); }
+      };
+      r.readAsText(f);
+    };
+    if (focus) { var el = document.getElementById(focus); if (el) el.scrollIntoView({ block: 'start' }); }
   }
 
   function font(delta) {
@@ -268,7 +484,10 @@
         var hay = norm(e[2] + ' ' + e[3] + ' ' + C[e[0]].name);
         if (words.every(function (w) { return hay.indexOf(w) >= 0; })) { h += lessonRow(e[0], e[1], k, true); k++; }
       });
-      res.innerHTML = k ? '<section class="card"><div class="ch">' + heart(18) + '<h2>Найдено: ' + k + '</h2></div><div class="rows">' + h + '</div></section>' : '<p class="empty">Ничего не найдено</p>';
+      var nl = notes().filter(function (x) { var hay = norm(x.text); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+      res.innerHTML = (k ? '<section class="card"><div class="ch">' + heart(18) + '<h2>Уроки: ' + k + '</h2></div><div class="rows">' + h + '</div></section>' : '') +
+        (nl.length ? '<section class="card"><div class="ch">' + kitty(34) + '<h2>Заметки: ' + nl.length + '</h2></div><div class="ngrid">' + sortNotes(nl).map(noteCard).join('') + '</div></section>' : '') ||
+        '<p class="empty">Ничего не найдено</p>';
     }
     inp.oninput = run; run();
     if (!q) inp.focus();
@@ -285,11 +504,40 @@
     if (p[0] === 'weeks') return weeks();
     if (p[0] === 'w') { viewWeek = Math.max(0, Math.min(WEEKS.length - 1, parseInt(p[1], 10) || 0)); location.replace('#/'); return; }
     if (p[0] === 'stats') return stats();
-    if (p[0] === 'me') return me();
+    if (p[0] === 'me') return me(p[1]);
     home();
   }
 
-  window.addEventListener('hashchange', route);
+  // Общие обработчики: новые заметки, редактирование, галочки, закрытие окна.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-close]');
+    if (el) { closeSheet(); return; }
+    el = e.target.closest('[data-new]');
+    if (el) { openEditor({ c: el.getAttribute('data-c') || '', n: +el.getAttribute('data-n') || 0, k: el.getAttribute('data-k') || 'note' }); return; }
+    if (e.target.closest('input,label,a,button')) return;
+    el = e.target.closest('[data-edit]');
+    if (el) { var x = findNote(el.getAttribute('data-edit')); if (x) openEditor(x); }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-done');
+    if (!id) return;
+    setDone(id, e.target.checked);
+    var card = e.target.closest('.nc,.pi'); if (card) card.classList.toggle('done', e.target.checked);
+    setTabs(curTab);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+  // Неделя и «Сегодня» сами обновляются, когда наступает новый день (даже если сайт не закрывали).
+  var dayKey = today().getTime();
+  function tick() {
+    var k = today().getTime();
+    if (k !== dayKey) { dayKey = k; viewWeek = null; if (!sheet.classList.contains('open')) route(); }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  window.addEventListener('focus', tick);
+  setInterval(tick, 60000);
+
+  window.addEventListener('hashchange', function () { closeSheet(); route(); });
   var fs = parseInt(store('fs'), 10); if (fs) document.documentElement.style.setProperty('--fs', fs + 'px');
   route();
   if (!window.ALLDATA && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
