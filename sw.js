@@ -1,8 +1,8 @@
 // Офлайн-кэш. После изменения файлов увеличьте VERSION, чтобы телефоны подхватили обновление.
-var VERSION = 'uroki-v4';
+var VERSION = 'uroki-v5';
 var FILES = ['./', 'index.html', 'style.css', 'app.js', 'schedule.js', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'katex/katex.min.css', 'fonts/fonts.css', 'fonts/nunito-cyrillic.woff2', 'fonts/nunito-latin.woff2', 'fonts/lobster-cyrillic.woff2', 'fonts/marckscript-cyrillic.woff2',
-  'data/f7.json', 'data/f8.json', 'data/f9.json', 'data/h7.json', 'data/h8.json', 'data/h9.json'];
+  'data/f7.json', 'data/f8.json', 'data/f9.json', 'data/h7.json', 'data/h8.json', 'data/h9.json', 'img/me-1.jpg', 'img/me-2.jpg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

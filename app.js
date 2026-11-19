@@ -412,7 +412,9 @@
       if (noteFilter === 'gen') return !x.c;
       return x.c === noteFilter;
     });
-    var h = '<section class="card"><div class="ch">' + kitty(42) + '<h2>Мои заметки</h2><button class="addbtn" data-new data-c="' + (C[noteFilter] ? noteFilter : '') + '" data-k="' + (noteFilter === 'todo' ? 'todo' : 'note') + '">+ Новая</button></div>' +
+    var h = '<section class="card"><div class="ch">' + heart(22) + '<h2>Фото</h2></div><div class="photos">' +
+      ['img/me-1.jpg', 'img/me-2.jpg'].map(function (s) { return '<a href="' + s + '" target="_blank" rel="noopener"><img src="' + s + '" alt="Фото" loading="lazy"></a>'; }).join('') + '</div></section>';
+    h += '<section class="card"><div class="ch">' + kitty(42) + '<h2>Мои заметки</h2><button class="addbtn" data-new data-c="' + (C[noteFilter] ? noteFilter : '') + '" data-k="' + (noteFilter === 'todo' ? 'todo' : 'note') + '">+ Новая</button></div>' +
       '<div class="chips">' + chips.map(function (c) { return '<button data-filter="' + c[0] + '" class="' + (noteFilter === c[0] ? 'on' : '') + (isChem(c[0]) ? ' chem' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="ngrid">' + list.map(noteCard).join('') + '</div>' : '<p class="empty">Пока пусто. Нажмите «+ Новая» ♡</p>') + '</section>';
     h += '<div class="cols2"><section class="card" id="days"><div class="ch">' + calendar(28) + '<h2>Дни уроков</h2></div><p class="big muted">Отметьте, в какие дни недели идут уроки, — тогда на главной появится «Сегодня», а у уроков — точные даты.</p>';
