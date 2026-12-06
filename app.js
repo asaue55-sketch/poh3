@@ -400,7 +400,30 @@
     app.innerHTML = h;
   }
 
-  var PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (n) { return 'img/me-' + n + '.jpg'; });
+  var PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(function (n) { return 'img/me-' + n + '.jpg'; });
+  // Полноэкранный просмотр фото: стрелки, свайп, клавиши ← →, Esc.
+  function openPhoto(i) {
+    var n = PHOTOS.length;
+    sheet.innerHTML = '<div class="lb" role="dialog" aria-label="Фото"><img id="lbimg" alt="">' +
+      '<button class="lbx" data-close aria-label="Закрыть">×</button><span class="lbc" id="lbc"></span>' +
+      '<button class="lbn p" data-step="-1" aria-label="Назад">' + arrow(true) + '</button><button class="lbn n" data-step="1" aria-label="Вперёд">' + arrow(false) + '</button></div>';
+    sheet.classList.add('open'); document.body.classList.add('noscroll');
+    var img = document.getElementById('lbimg'), cnt = document.getElementById('lbc'), lb = sheet.querySelector('.lb');
+    function show(k) { i = (k + n) % n; img.src = PHOTOS[i]; cnt.textContent = (i + 1) + ' / ' + n; new Image().src = PHOTOS[(i + 1) % n]; }
+    lb.step = function (d) { show(i + d); };
+    sheet.querySelectorAll('[data-step]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); show(i + +b.getAttribute('data-step')); }; });
+    sheet.querySelector('[data-close]').onclick = closeSheet;
+    lb.onclick = function (e) { if (e.target === lb) closeSheet(); };
+    var x0 = null, y0 = 0;
+    lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
+      else if (dy > 80) closeSheet();
+    });
+    show(i);
+  }
   var noteFilter = 'all';
   function me(focus) {
     page('Профиль', '#/', 'me');
@@ -413,8 +436,9 @@
       if (noteFilter === 'gen') return !x.c;
       return x.c === noteFilter;
     });
-    var h = '<section class="card"><div class="ch">' + heart(22) + '<h2>Фото</h2></div><div class="photos">' +
-      PHOTOS.map(function (s) { return '<a href="' + s + '" target="_blank" rel="noopener"><img src="' + s + '" alt="Фото" loading="lazy"></a>'; }).join('') + '</div></section>';
+    var h = '<section class="card"><div class="ch">' + heart(22) + '<h2>Фото</h2><span class="gcount">' + PHOTOS.length + ' фото</span>' +
+      '<button class="gnav" data-gal="-1" aria-label="Назад">' + arrow(true) + '</button><button class="gnav" data-gal="1" aria-label="Вперёд">' + arrow(false) + '</button></div>' +
+      '<div class="gal" id="gal">' + PHOTOS.map(function (s, i) { return '<button data-photo="' + i + '" aria-label="Фото ' + (i + 1) + '"><img src="' + s + '" alt="" loading="lazy"></button>'; }).join('') + '</div></section>';
     h += '<section class="card"><div class="ch">' + kitty(42) + '<h2>Мои заметки</h2><button class="addbtn" data-new data-c="' + (C[noteFilter] ? noteFilter : '') + '" data-k="' + (noteFilter === 'todo' ? 'todo' : 'note') + '">+ Новая</button></div>' +
       '<div class="chips">' + chips.map(function (c) { return '<button data-filter="' + c[0] + '" class="' + (noteFilter === c[0] ? 'on' : '') + (isChem(c[0]) ? ' chem' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="ngrid">' + list.map(noteCard).join('') + '</div>' : '<p class="empty">Пока пусто. Нажмите «+ Новая» ♡</p>') + '</section>';
@@ -438,6 +462,11 @@
       'Сайт будет открываться как приложение, даже без интернета.</div></section>' +
       '<section class="card"><div class="ch">' + kitty(36) + '<h2>О сайте</h2></div><p class="big">Поурочные планы по КТП КАО 2026/27: физика 7–9 и химия 7–9 классов, ' + INDEX.length + ' уроков с заданиями и ответами.</p></section></div></div>';
     app.innerHTML = h;
+    var gal = document.getElementById('gal');
+    app.querySelectorAll('[data-gal]').forEach(function (b) {
+      b.onclick = function () { gal.scrollBy({ left: +b.getAttribute('data-gal') * gal.clientWidth * 0.9, behavior: 'smooth' }); };
+    });
+    gal.querySelectorAll('[data-photo]').forEach(function (b) { b.onclick = function () { openPhoto(+b.getAttribute('data-photo')); }; });
     app.querySelectorAll('[data-theme-set]').forEach(function (b) {
       b.onclick = function () { var t = b.getAttribute('data-theme-set'); store('theme', t); applyTheme(); var y = window.scrollY; me(); window.scrollTo(0, y); };
     });
@@ -552,7 +581,12 @@
     var card = e.target.closest('.nc,.pi'); if (card) card.classList.toggle('done', e.target.checked);
     setTabs(curTab);
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (!sheet.classList.contains('open')) return;
+    if (e.key === 'Escape') closeSheet();
+    var lb = sheet.querySelector('.lb');
+    if (lb && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) lb.step(e.key === 'ArrowLeft' ? -1 : 1);
+  });
 
   // Неделя и «Сегодня» сами обновляются, когда наступает новый день (даже если сайт не закрывали).
   var dayKey = today().getTime();
