@@ -139,9 +139,95 @@
   function upsert(x) {
     var a = notes(), i;
     for (i = 0; i < a.length; i++) if (a[i].id === x.id) break;
-    a[i] = x; saveNotes(a);
+    x.u = Date.now(); a[i] = x; saveNotes(a); syncSoon();
   }
-  function removeNote(id) { saveNotes(notes().filter(function (x) { return x.id !== id; })); }
+  function removeNote(id) {
+    saveNotes(notes().filter(function (x) { return x.id !== id; }));
+    var d = tombs(); d[id] = Date.now(); store('deleted', JSON.stringify(d)); syncSoon();
+  }
+  function tombs() { try { return JSON.parse(store('deleted') || '{}') || {}; } catch (e) { return {}; } }
+
+  // ---------- синхронизация через GitHub Gist ----------
+  // Заметки, удаления и дни уроков лежат в секретном гисте uroki-notes.json в аккаунте владельца.
+  // Ключ GitHub (только права gist) хранится лишь в браузере этого устройства.
+  // Слияние: у каждой заметки побеждает версия с более поздним временем правки (u), удаление — если оно позже правки.
+  var GFILE = 'uroki-notes.json', syncing = false, again = false, syncTimer = null, syncErr = '';
+  function ghTok() { return store('ghtok') || ''; }
+  function gh(path, opt) {
+    opt = opt || {};
+    return fetch('https://api.github.com' + path, {
+      method: opt.method || 'GET', cache: 'no-store',
+      headers: { 'Authorization': 'Bearer ' + ghTok(), 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('Ключ не подходит или устарел — вставьте новый');
+      if (r.status === 403 || r.status === 404) throw new Error('У ключа нет доступа к гистам (нужна галочка gist)');
+      if (!r.ok) throw new Error('GitHub ответил ошибкой ' + r.status);
+      return r.json();
+    });
+  }
+  function localState() { return { v: 2, notes: notes(), deleted: tombs(), days: userDays(), daysU: +(store('daysU') || 0) }; }
+  function mergeState(a, b) {
+    var del = {}, by = {}, cut = Date.now() - 90 * 864e5;
+    [a.deleted || {}, b.deleted || {}].forEach(function (d) { for (var k in d) if (d[k] > cut && !(del[k] >= d[k])) del[k] = d[k]; });
+    (a.notes || []).concat(b.notes || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      var o = by[x.id]; if (!o || (x.u || x.t || 0) > (o.u || o.t || 0)) by[x.id] = x;
+    });
+    var out = [];
+    for (var id in by) if (!(del[id] >= (by[id].u || by[id].t || 0))) out.push(by[id]);
+    var bd = (b.daysU || 0) > (a.daysU || 0);
+    return { v: 2, notes: out, deleted: del, days: bd ? (b.days || {}) : (a.days || {}), daysU: Math.max(a.daysU || 0, b.daysU || 0) };
+  }
+  function sameState(a, b) {
+    function key(s) { return JSON.stringify([s.notes.slice().sort(function (x, y) { return x.id < y.id ? -1 : 1; }), Object.keys(s.deleted).sort(), s.days]); }
+    return key(a) === key(b);
+  }
+  function findGist() {
+    var id = store('gistid'); if (id) return Promise.resolve(id);
+    return gh('/gists?per_page=100').then(function (list) {
+      var g = list.filter(function (x) { return x.files && x.files[GFILE]; })[0];
+      if (g) return g.id;
+      var files = {}; files[GFILE] = { content: JSON.stringify(localState()) };
+      return gh('/gists', { method: 'POST', body: { description: 'Уроки — заметки (синхронизация сайта)', public: false, files: files } }).then(function (n) { return n.id; });
+    }).then(function (gid) { store('gistid', gid); return gid; });
+  }
+  function readGist(id) {
+    return gh('/gists/' + id).then(function (g) {
+      var f = g.files && g.files[GFILE];
+      if (!f) return { notes: [], deleted: {} };
+      if (!f.truncated) return JSON.parse(f.content || '{}');
+      return fetch(f.raw_url, { cache: 'no-store' }).then(function (r) { return r.json(); });
+    });
+  }
+  function syncNow() {
+    if (!ghTok()) return Promise.resolve();
+    if (syncing) { again = true; return Promise.resolve(); }
+    syncing = true; again = false; paintSync();
+    var gid;
+    return findGist().then(function (id) { gid = id; return readGist(id); }).then(function (remote) {
+      var local = localState(), m = mergeState(local, remote || {});
+      var localChanged = !sameState(m, mergeState(local, {})), remoteChanged = !sameState(m, mergeState(remote || {}, {}));
+      if (localChanged) {
+        saveNotes(m.notes); store('deleted', JSON.stringify(m.deleted)); store('days', JSON.stringify(m.days)); store('daysU', String(m.daysU));
+        if (!sheet.classList.contains('open')) { var y = window.scrollY; route(); window.scrollTo(0, y); }
+      }
+      if (!remoteChanged) return;
+      var files = {}; files[GFILE] = { content: JSON.stringify(m) };
+      return gh('/gists/' + gid, { method: 'PATCH', body: { files: files } });
+    }).then(function () { syncErr = ''; store('syncAt', String(Date.now())); }, function (e) {
+      if (/404/.test(e.message) || /доступа/.test(e.message)) store('gistid', '');
+      syncErr = navigator.onLine === false ? 'Нет интернета — синхронизирую, когда появится' : e.message;
+    }).then(function () { syncing = false; paintSync(); if (again) syncNow(); });
+  }
+  function syncSoon() { if (!ghTok()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); }
+  function syncText() {
+    if (syncing) return 'Синхронизирую…';
+    if (syncErr) return '⚠ ' + syncErr;
+    var t = +(store('syncAt') || 0);
+    return t ? 'Синхронизировано: ' + dm(new Date(t)) + ' в ' + new Date(t).toTimeString().slice(0, 5) : 'Ещё не синхронизировано';
+  }
+  function paintSync() { var el = document.getElementById('syncst'); if (el) { el.textContent = syncText(); el.classList.toggle('err', !!syncErr && !syncing); } }
   function setDone(id, v) { var x = findNote(id); if (x) { x.done = v; upsert(x); } }
   var NM = {};
   function noteMap() {
@@ -455,7 +541,14 @@
       '<div class="setrow"><span class="grow">Тема</span></div>' +
       '<div class="seg themes">' + [['auto', 'Как в системе'], ['light', '☀ Светлая'], ['dark', '☾ Тёмная']].map(function (t) { return '<button data-theme-set="' + t[0] + '" class="' + (th === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="setrow"><span class="grow">Размер текста урока: <span id="fsv">' + fs + '</span></span><button id="fm">A−</button><button id="fp">A+</button></div></section>';
-    h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Копия заметок</h2></div><p class="big muted">Заметки и дни уроков хранятся только на этом устройстве. Сохраните файл-копию, чтобы не потерять их или перенести на другой телефон.</p>' +
+    h += '<section class="card" id="sync"><div class="ch">' + heart(20) + '<h2>Синхронизация</h2></div>' + (ghTok()
+      ? '<p class="big muted">Заметки и дни уроков сохраняются в вашем аккаунте GitHub и одинаковы на всех устройствах, где подключён ключ.</p>' +
+        '<p class="syncst" id="syncst"></p><div class="setrow"><button id="snow" class="wide">Синхронизировать</button><button id="soff" class="wide">Отключить</button></div>'
+      : '<p class="big muted">Сейчас заметки хранятся только на этом устройстве. Подключите GitHub — и они будут одинаковыми на телефоне и компьютере.</p>' +
+        '<div class="big"><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=%D0%A3%D1%80%D0%BE%D0%BA%D0%B8" target="_blank" rel="noopener">Создайте ключ на GitHub</a>: срок — «No expiration», галочка только <b>gist</b>, внизу «Generate token».</li>' +
+        '<li>Скопируйте ключ (начинается с ghp_) и вставьте сюда. На каждом устройстве — один раз.</li></ol></div>' +
+        '<div class="setrow"><input id="stok" class="search" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Ключ GitHub"><button id="son">Подключить</button></div>') + '</section>';
+    h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Копия заметок</h2></div><p class="big muted">Файл-копия заметок и дней уроков — на всякий случай или чтобы перенести их без GitHub.</p>' +
       '<div class="setrow"><button id="exp" class="wide">Сохранить копию</button><label class="wide filebtn">Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>';
     h += '<section class="card"><div class="ch">' + heart(20) + '<h2>Значок на экране «Домой»</h2></div><div class="big"><ol>' +
       '<li>Откройте этот сайт в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой вверх).</li><li>Выберите «На экран «Домой»» и нажмите «Добавить».</li></ol>' +
@@ -478,10 +571,25 @@
         if (i >= 0) ds.splice(i, 1);
         else if (ds.length >= C[c].perWeek) { toast(C[c].name + ': ' + C[c].perWeek + ' ' + (C[c].perWeek === 1 ? 'урок' : 'урока') + ' в неделю — сначала снимите другой день'); return; }
         else ds.push(k);
-        ds.sort(); u[c] = ds; store('days', JSON.stringify(u));
+        ds.sort(); u[c] = ds; store('days', JSON.stringify(u)); store('daysU', String(Date.now())); syncSoon();
         var y = window.scrollY; me(); window.scrollTo(0, y);
       };
     });
+    paintSync();
+    var son = document.getElementById('son');
+    if (son) son.onclick = function () {
+      var t = document.getElementById('stok').value.trim();
+      if (!/^(ghp_|github_pat_)\w{20,}$/.test(t)) { toast('Это не похоже на ключ GitHub (ghp_…)'); return; }
+      store('ghtok', t); store('gistid', ''); syncErr = ''; me('sync');
+      syncNow().then(function () { toast(syncErr ? 'Не получилось: ' + syncErr : 'Подключено ♡'); });
+    };
+    var snow = document.getElementById('snow'); if (snow) snow.onclick = function () { syncNow(); };
+    var soff = document.getElementById('soff');
+    if (soff) soff.onclick = function () {
+      if (!confirm('Отключить синхронизацию на этом устройстве? Заметки останутся и здесь, и в GitHub.')) return;
+      ['ghtok', 'gistid', 'syncAt'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      syncErr = ''; me('sync');
+    };
     document.getElementById('fm').onclick = function () { font(-1); document.getElementById('fsv').textContent = store('fs'); };
     document.getElementById('fp').onclick = function () { font(1); document.getElementById('fsv').textContent = store('fs'); };
     document.getElementById('exp').onclick = function () {
@@ -499,8 +607,8 @@
           a.forEach(function (x) { have[x.id] = 1; });
           (j.notes || []).forEach(function (x) { if (x && x.id && x.text && !have[x.id]) { a.push(x); k++; } });
           saveNotes(a);
-          if (j.days && typeof j.days === 'object') store('days', JSON.stringify(j.days));
-          toast('Загружено заметок: ' + k); me();
+          if (j.days && typeof j.days === 'object') { store('days', JSON.stringify(j.days)); store('daysU', String(Date.now())); }
+          toast('Загружено заметок: ' + k); me(); syncSoon();
         } catch (err) { toast('Не получилось прочитать файл'); }
       };
       r.readAsText(f);
@@ -601,5 +709,8 @@
   window.addEventListener('hashchange', function () { closeSheet(); route(); });
   var fs = parseInt(store('fs'), 10); if (fs) document.documentElement.style.setProperty('--fs', fs + 'px');
   route();
+  syncNow();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(); });
+  window.addEventListener('online', function () { syncNow(); });
   if (!window.ALLDATA && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

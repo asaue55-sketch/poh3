@@ -225,6 +225,10 @@ main{max-width:760px;margin:0 auto;padding:4px 14px 20px}
 .search{width:100%;font:16px var(--ui);padding:14px 16px;border-radius:22px;border:2px solid var(--outline);background:var(--card);color:var(--ink);-webkit-appearance:none;outline:none;box-shadow:0 8px 22px var(--shc)}
 .search:focus{border-color:var(--berry)}
 .empty{color:var(--muted);text-align:center;padding:20px}
+.syncst{margin:2px 4px 10px;font-size:14px;font-weight:700;color:var(--green)}
+.syncst.err{color:var(--red)}
+#sync .setrow .search{flex:1;min-width:0;padding:10px 14px;border-radius:16px;box-shadow:none}
+#sync a{color:var(--berry);text-decoration:underline}
 .gcount{flex:1;color:var(--muted);font-size:13px;font-weight:700}
 .gnav{width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--berry);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 4px 10px;margin:0 -4px}
